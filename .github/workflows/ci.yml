@@ -23,3 +23,9 @@ jobs:
       install-tool: pip
       local-packages: icm-lib-transforms
       extras: ${{ matrix.project == 'icm-lib-resources' && 'openfmb' || '' }}
+
+  test-poetry:
+    uses: ./.github/workflows/test-python.yml
+    with:
+      python-versions: '["3.10", "3.13"]'
+      working-directory: icm-lib-transforms
