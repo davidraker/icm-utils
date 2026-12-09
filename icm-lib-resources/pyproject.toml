@@ -4,7 +4,7 @@ build-backend = "poetry.core.masonry.api"
 
 [project]
 name = "icm-lib-resources"
-version = "0.1.0"
+version = "1.0.0"
 description = "Resource models, resource clients and wire codecs for interoperability agents."
 authors = [{name = "David Raker", email = "david.raker@pnnl.gov"}]
 license = "Apache-2.0"
@@ -19,7 +19,7 @@ classifiers = [
     "Intended Audience :: Developers",
 ]
 dependencies = [
-    "icm-lib-transforms>=0.1.0",
+    "icm-lib-transforms>=1.0.0",
     "pydantic>=2.11",
 ]
 

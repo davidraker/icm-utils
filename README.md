@@ -40,7 +40,7 @@ Editable installs of several members merge into one `icm` namespace at import ti
 ## Publishing
 
 Each project is released on its own, by pushing a tag named `<project>-v<version>`, for example
-`icm-lib-transforms-v0.1.0` or `icm-lib-models-sunspec-v0.1.0`. The `Publish to PyPI` workflow resolves the project
+`icm-lib-transforms-v1.0.0` or `icm-lib-models-sunspec-v1.0.0`. The `Publish to PyPI` workflow resolves the project
 directory from the tag, checks that the version in that directory's `pyproject.toml` matches, builds the sdist and
 wheel, runs `twine check`, and uploads them through PyPI trusted publishing from the `pypi` environment. Each PyPI
 project must list this repository, the `publish.yml` workflow and the `pypi` environment as a trusted publisher.

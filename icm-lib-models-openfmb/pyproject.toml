@@ -4,7 +4,7 @@ build-backend = "poetry.core.masonry.api"
 
 [project]
 name = "icm-lib-models-openfmb"
-version = "0.1.0"
+version = "1.0.0"
 description = "OpenFMB profile models as pydantic classes, generated from the standard's own definitions."
 authors = [{name = "David Raker", email = "david.raker@pnnl.gov"}]
 license = "Apache-2.0"
