@@ -1,0 +1,96 @@
+name: Test Python
+
+on:
+  workflow_call:
+    inputs:
+      python-versions:
+        description: JSON list of Python versions to test
+        type: string
+        default: '["3.10", "3.11"]'
+      working-directory:
+        description: Project directory, relative to the repository root
+        type: string
+        default: "."
+      extras:
+        description: Space-separated extras to install
+        type: string
+        default: ""
+      install-tool:
+        description: "poetry or pip"
+        type: string
+        default: poetry
+      local-packages:
+        description: >-
+          pip only. Space-separated paths, relative to the repository root, of sibling projects installed editable
+          before the project (for packages not yet on PyPI)
+        type: string
+        default: ""
+      checkout-ref:
+        description: Ref to check out; empty uses the triggering ref
+        type: string
+        default: ""
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  LANG: en_US.utf-8
+  LC_ALL: en_US.utf-8
+
+jobs:
+  run-tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ["ubuntu-22.04"]
+        python: ${{ fromJSON(inputs.python-versions) }}
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.checkout-ref }}
+
+      - name: Set up Python ${{ matrix.python }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          allow-prereleases: true
+
+      - name: Install Poetry
+        if: ${{ inputs.install-tool == 'poetry' }}
+        uses: snok/install-poetry@v1.3.4
+        with:
+          virtualenvs-create: true
+          virtualenvs-in-project: true
+          installer-parallel: true
+
+      - name: Install dependencies (poetry)
+        if: ${{ inputs.install-tool == 'poetry' }}
+        working-directory: ${{ inputs.working-directory }}
+        run: poetry install --no-interaction --no-root
+
+      - name: Install project and run tests (poetry)
+        if: ${{ inputs.install-tool == 'poetry' }}
+        working-directory: ${{ inputs.working-directory }}
+        run: |
+          extras=""
+          [ -n "${{ inputs.extras }}" ] && extras="--extras \"${{ inputs.extras }}\""
+          eval poetry install --no-interaction --with dev $extras
+          poetry run pytest
+
+      - name: Install project and run tests (pip)
+        if: ${{ inputs.install-tool == 'pip' }}
+        run: |
+          python -m pip install --upgrade pip
+          args=()
+          for p in ${{ inputs.local-packages }}; do args+=(-e "$p"); done
+          spec="${{ inputs.working-directory }}"
+          extras="${{ inputs.extras }}"
+          [ -n "$extras" ] && spec="$spec[${extras// /,}]"
+          python -m pip install "${args[@]}" -e "$spec" pytest
+          cd "${{ inputs.working-directory }}"
+          python -m pytest

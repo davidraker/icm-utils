@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        project:
+          - icm-lib-transforms
+          - icm-lib-resources
+          - icm-lib-models-ieee1815-2
+          - icm-lib-models-ieee2030-5
+          - icm-lib-models-openfmb
+          - icm-lib-models-sunspec
+    uses: ./.github/workflows/test-python.yml
+    with:
+      python-versions: '["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]'
+      working-directory: ${{ matrix.project }}
+      install-tool: pip
+      local-packages: icm-lib-transforms
+      extras: ${{ matrix.project == 'icm-lib-resources' && 'openfmb' || '' }}
