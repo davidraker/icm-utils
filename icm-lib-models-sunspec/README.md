@@ -1,4 +1,4 @@
-# icm-lib-models-sunspec
+# interop-cm-lib-models-sunspec
 
 SunSpec information models as pydantic classes: `icm.models.sunspec`. The classes are generated from SunSpec model definitions (`SUNSPEC_MODELS` names the SunSpec `models` repository) by the
 package's own `generate_models.py`, so the standard's definitions stay the authority and the package can be regenerated

@@ -1,4 +1,4 @@
-# icm-lib-resources
+# interop-cm-lib-resources
 
 Resources for interoperability agents: the models a resource is declared with, the clients that read and write one,
 and the codecs that turn a transform's output into a wire payload.
@@ -53,4 +53,4 @@ to the assembler's required set.
 - `volttron`: `volttron-core`, for `ResourceData` and `ResourceWriter`, which speak VIP pubsub and RPC. The models,
   codecs and headers need no platform.
 
-Depends on `icm-lib-transforms` and pydantic.
+Depends on `interop-cm-lib-transforms` and pydantic.

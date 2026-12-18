@@ -42,8 +42,8 @@ def _runtime():
     try:
         from google.protobuf import descriptor_pb2, descriptor_pool, json_format, message_factory
     except ImportError as e:
-        raise ImportError('OpenFMB protobuf support needs the "protobuf" package: install icm-lib-resources '
-                          'with its "openfmb" extra (pip install "icm-lib-resources[openfmb]")') from e
+        raise ImportError('OpenFMB protobuf support needs the "protobuf" package: install interop-cm-lib-resources '
+                          'with its "openfmb" extra (pip install "interop-cm-lib-resources[openfmb]")') from e
     return descriptor_pb2, descriptor_pool, json_format, message_factory
 
 
