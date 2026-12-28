@@ -1,6 +1,6 @@
 """Write example OpenFMB profile messages, in the JSON form adapters publish, for tests and documentation.
 
-Run from the ``icm-lib-models`` directory::
+Run from the ``interop-cm-lib-models-openfmb`` directory::
 
     PYTHONPATH=src python -m icm.models.openfmb.generate_samples --out DIR
 """

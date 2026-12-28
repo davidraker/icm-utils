@@ -1,14 +1,15 @@
 name: Publish to PyPI
 
 # Publishes one of the library projects to PyPI when its version tag is pushed. Tag format: <project>-v<version>, where
-# <project> is the project directory (for example icm-lib-transforms-v1.0.0) and <version> matches pyproject.toml in
-# that directory. Publication uses PyPI trusted publishing: register this repository, this workflow file and the "pypi"
-# environment as a publisher of each project on pypi.org; no token is stored.
+# <project> is the project directory, which is also its distribution name (for example
+# interop-cm-lib-transforms-v1.1.0), and <version> matches pyproject.toml in that directory. Publication uses PyPI
+# trusted publishing: register this repository, this workflow file and the "pypi" environment as a publisher of each
+# project on pypi.org; no token is stored.
 
 on:
   push:
     tags:
-      - 'icm-lib-*-v*'
+      - 'interop-cm-lib-*-v*'
 
 jobs:
   build:

@@ -5,7 +5,7 @@ Source: the ``full.json`` profile of the IEEE 1815.2 test tool, vendored and rec
 AI / AO / BI / BO / counter point of the standard with its index, IEC 61850 identifier,
 function group (``purpose``), units, limits and mandatory flags.
 
-Run from the ``icm-lib-models`` directory (as a script, so a broken generated module
+Run from the ``interop-cm-lib-models-ieee1815-2`` directory (as a script, so a broken generated module
 cannot stop regeneration)::
 
     python src/icm/models/ieee1815_2/generate_models.py [--source FILE] [--out DIR]

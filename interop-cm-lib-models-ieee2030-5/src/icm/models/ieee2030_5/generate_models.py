@@ -9,7 +9,7 @@ defines so a remote can be treated as a profile of the superset. Enumerations co
 (Apache-2.0; vendored under ``sources/ieee2030_5/``), since the schema documents its enumerations
 in prose rather than as facets.
 
-Run from the ``icm-lib-models`` directory (as a script, so a broken generated module
+Run from the ``interop-cm-lib-models-ieee2030-5`` directory (as a script, so a broken generated module
 cannot stop regeneration)::
 
     python src/icm/models/ieee2030_5/generate_models.py

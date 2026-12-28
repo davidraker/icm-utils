@@ -12,7 +12,7 @@ and writes one binary ``FileDescriptorSet`` per edition into ``descriptors/<edit
 At runtime ``descriptors.py`` builds one private ``DescriptorPool`` per edition from these sets, so the codec can
 encode and decode any edition in one process (see ``icm.resources.codecs.openfmb``).
 
-Run from the ``icm-lib-resources`` directory::
+Run from the ``interop-cm-lib-resources`` directory::
 
     python src/icm/resources/openfmb/generate_descriptors.py [--clone PATH] [--tags v2.1.0 v2.2.0] [--out DIR]
 """
