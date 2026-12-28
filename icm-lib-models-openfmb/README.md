@@ -1,4 +1,4 @@
-# icm-lib-models-openfmb
+# interop-cm-lib-models-openfmb
 
 OpenFMB profile models as pydantic classes: `icm.models.openfmb`. The classes are generated from the OpenFMB `psm-protobuf-python` bindings (`OPENFMB_PSM_PROTOBUF_PYTHON` names a clone) by the
 package's own `generate_models.py`, so the standard's definitions stay the authority and the package can be regenerated

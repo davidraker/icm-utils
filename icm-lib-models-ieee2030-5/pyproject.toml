@@ -3,8 +3,8 @@ requires = ["poetry-core>=2.0.0"]
 build-backend = "poetry.core.masonry.api"
 
 [project]
-name = "icm-lib-models-ieee2030-5"
-version = "0.1.0"
+name = "interop-cm-lib-models-ieee2030-5"
+version = "1.0.0"
 description = "IEEE 2030.5 (SEP2) models as pydantic classes, generated from the standard's own definitions."
 authors = [{name = "David Raker", email = "david.raker@pnnl.gov"}]
 license = "Apache-2.0"

@@ -1,4 +1,4 @@
-# icm-lib-models-ieee1815-2
+# interop-cm-lib-models-ieee1815-2
 
 IEEE 1815.2 (DNP3) point models as pydantic classes: `icm.models.ieee1815_2`. The classes are generated from the IEEE 1815.2 point tables carried in the package by the
 package's own `generate_models.py`, so the standard's definitions stay the authority and the package can be regenerated

@@ -3,8 +3,8 @@ requires = ["poetry-core>=2.0.0"]
 build-backend = "poetry.core.masonry.api"
 
 [project]
-name = "icm-lib-transforms"
-version = "0.1.0"
+name = "interop-cm-lib-transforms"
+version = "1.0.0"
 description = "Transform expressions for interoperability: a function library, a pattern grammar and compiled pipelines."
 authors = [{name = "David Raker", email = "david.raker@pnnl.gov"}]
 license = "Apache-2.0"

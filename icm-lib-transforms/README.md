@@ -1,4 +1,4 @@
-# icm-lib-transforms
+# interop-cm-lib-transforms
 
 Transform expressions for interoperability: a library of functions, a grammar for patterns that map one message
 format onto another, compiled pipelines that run them, and transforms of single values with their inverses.
