@@ -47,6 +47,13 @@ The seeding itself is `DriverSeeder`, usable by any agent that runs its own `Ass
 asks the driver for given fields, or for every point of the devices, and with `grow_required` adds every point it seeds
 to the assembler's required set.
 
+An agent that runs its own `Assembler` puts an `AssembledDelivery` around it, as `ResourceData` does. Arrivals go to
+`offer()`, and every emit, from an arrival or from the clock, goes to the agent's `deliver` callback. The clock is one
+timer at the assembler's next deadline, set again after every arrival and emit, so each `complete` window gets its own
+`max_wait` and each `interval` counts from the last emit. Fields still missing are asked of a `DriverSeeder` when one is
+given, and `widen()` adds fields an agent learns it needs only after choosing a chain. The timer is gevent's
+`spawn_later` by default; `later=` takes another with the same shape.
+
 ## Extras
 
 - `openfmb`: the protobuf runtime, for encoding and decoding OpenFMB profiles.
