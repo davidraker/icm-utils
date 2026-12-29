@@ -6,7 +6,7 @@ an ``Assembler`` for a consumer (its clock, its seeding, its emits). ``codecs`` 
 payload and back (JSON, or protobuf for OpenFMB). ``openfmb`` carries the OpenFMB protobuf descriptors per edition and
 the message headers OpenFMB traffic travels with.
 """
-from .assembler import Assembler, Emit, Ticker
+from .assembler import Assembler, Emit
 from .delivery import AssembledDelivery
 from .definitions import CodecSpec, DeliveryPolicy, LocalAlias, LocalCanonical, parse_definition
 from .resource import (ALL, MULTI, NOT_READ_AGAIN, AliasedResource, CanonicalResource, DriverSeeder, LastValue, Resource,
@@ -14,4 +14,4 @@ from .resource import (ALL, MULTI, NOT_READ_AGAIN, AliasedResource, CanonicalRes
 
 __all__ = ['ALL', 'MULTI', 'NOT_READ_AGAIN', 'AliasedResource', 'AssembledDelivery', 'Assembler', 'CanonicalResource',
            'CodecSpec', 'DeliveryPolicy', 'DriverSeeder', 'Emit', 'LastValue', 'LocalAlias', 'LocalCanonical', 'Resource',
-           'ResourceData', 'ResourceWriter', 'Ticker', 'device_topic', 'driver_last', 'parse_definition']
+           'ResourceData', 'ResourceWriter', 'device_topic', 'driver_last', 'parse_definition']

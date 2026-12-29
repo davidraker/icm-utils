@@ -223,7 +223,7 @@ def test_resolved_resource_reloads_through_the_service():
         rd.reload(ALIAS)
 
 
-def test_interval_policy_runs_a_ticker_that_delivers_on_the_clock():
+def test_interval_policy_delivers_on_the_clock():
     gevent = pytest.importorskip('gevent')
     agent = FakeVIP(); out = []
     rd = ResourceData.from_definition(agent, 'site/pv/openfmb', ALIAS)

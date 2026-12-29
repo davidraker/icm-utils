@@ -7,7 +7,7 @@ together. That is the :class:`Assembler`: it keeps the last value and time of ev
 arrival (``offer``) or passage of time (``due``) says whether to emit and with what.
 
 It is pure: time comes in as an argument (or from ``clock``), nothing sleeps, nothing spawns. ``next_due`` tells a
-runner when ``due`` should next be called; ``ResourceData`` provides the runner.
+runner when ``due`` should next be called; :class:`~icm.resources.delivery.AssembledDelivery` is that runner.
 
 Values can also be ``seed``-ed: known values read from elsewhere (the platform driver's ``last``) that did not arrive
 on the topics, such as a value published before the subscription existed. A seeded field marked persistent is one
@@ -16,15 +16,12 @@ as present for ``complete`` even though it will not arrive again.
 """
 from __future__ import annotations
 
-import logging
 import time
 from dataclasses import dataclass, field
 from typing import Any, Callable, Iterable
 
 from .definitions import DeliveryPolicy
 from .resource import message_values, same_value
-
-_log = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -168,51 +165,3 @@ class Assembler:
         self._arrived_since_emit.clear()
         self._first_arrival = None
         self._last_emit = now
-
-
-class Ticker:
-    """Calls ``assembler.due()`` when its ``next_due`` comes, on a gevent greenlet when gevent is present (the agents
-    run on it) and on a daemon thread otherwise; emits go to ``on_due``.
-
-    Deprecated: use :class:`~icm.resources.delivery.AssembledDelivery`, which arms one timer per deadline and sets it
-    again after every arrival and emit. A Ticker stops for good once ``next_due`` is None (after a ``complete`` emit),
-    so its owner has to start a new one for the next window."""
-
-    def __init__(self, assembler, on_due: Callable):
-        import warnings
-        warnings.warn('Ticker is deprecated; use icm.resources.delivery.AssembledDelivery.', DeprecationWarning,
-                      stacklevel=2)
-        self.assembler, self.on_due, self._stopped = assembler, on_due, False
-        try:
-            import gevent
-            self._sleep, self._spawn = gevent.sleep, gevent.spawn
-        except ImportError:                                         # pragma: no cover - the agents always have gevent
-            import threading
-            self._sleep = time.sleep
-            self._spawn = lambda fn: threading.Thread(target=fn, daemon=True).start()
-
-    def start(self):
-        self._spawn(self._run)
-
-    def cancel(self):
-        self._stopped = True
-
-    def _run(self):
-        while not self._stopped:
-            due = self.assembler.next_due()
-            if due is None:
-                self._stopped = True
-                break
-            delay = due - self.assembler.clock()
-            if delay > 0:
-                self._sleep(min(delay, 1.0))
-                continue
-            emit = self.assembler.due()
-            if emit is not None:
-                try:
-                    self.on_due(emit)
-                except Exception as e:                              # a consumer's failure must not stop the clock
-                    _log.warning(f'assembled delivery failed: {e!r}')
-            else:
-                self._sleep(0.05)
-
