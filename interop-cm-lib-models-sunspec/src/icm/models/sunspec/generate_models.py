@@ -4,7 +4,7 @@ Source: the SunSpec Alliance ``models`` repository (https://github.com/sunspec/m
 By default the copy the installed ``pysunspec2`` package ships is used (the same repository's content, possibly at an
 older commit); pass ``--source`` or set ``SUNSPEC_MODELS`` to the ``json`` directory of a clone for a chosen revision.
 
-Run from the ``icm-lib-models`` directory (as a script, so a broken generated module
+Run from the ``interop-cm-lib-models-sunspec`` directory (as a script, so a broken generated module
 cannot stop regeneration)::
 
     python src/icm/models/sunspec/generate_models.py [--source DIR] [--out DIR]

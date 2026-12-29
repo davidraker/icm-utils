@@ -10,7 +10,7 @@ name, well-known wrapper types collapsed to their scalar, 64 bit integers accept
 or numbers.
 
 Requires ``protobuf>=6.31`` (7.x works) at generation time only; the generated package depends on pydantic
-alone. Run from the ``icm-lib-models`` directory::
+alone. Run from the ``interop-cm-lib-models-openfmb`` directory::
 
     PYTHONPATH=/path/with/protobuf python src/icm/models/openfmb/generate_models.py \\
         [--source PATH/psm-protobuf-python/openfmb] [--out src/icm/models/openfmb]
