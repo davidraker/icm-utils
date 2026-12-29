@@ -299,7 +299,7 @@ class ResourceData:
         self._policy: DeliveryPolicy | None = None
         self._assembler = None
         self._subscriptions: list[tuple[str, Callable]] = []
-        self._ticker = None
+        self._delivery = None
         self.seeder: DriverSeeder | None = None
         self._compile(resource_def)
 
@@ -393,7 +393,8 @@ class ResourceData:
             self._assembler.context = self.context_fields
             if self.seeder is not None:
                 self.seeder.reset()
-            self._request_seed()
+            if self._delivery is not None:
+                self._delivery.seed()
         return True
 
     # ---- subscription -----------------------------------------------------------------------------------------------
@@ -415,7 +416,8 @@ class ResourceData:
         with one, the :class:`~icm.resources.assembler.Assembler` decides when and with which fields, and the headers
         carry the assembly record (``icm-assembly``) and the definition's origin (``icm-origin``). With a policy the
         assembler is seeded from ``driver``'s ``last`` (see the class); ``driver=None`` turns seeding off."""
-        from .assembler import Assembler, Ticker
+        from .assembler import Assembler
+        from .delivery import AssembledDelivery
         self._callback = callback
         self._policy = DeliveryPolicy(**policy) if isinstance(policy, dict) else policy
         self._assembler = (Assembler(self._policy, self.required_fields, context=self.context_fields)
@@ -423,32 +425,31 @@ class ResourceData:
         self.seeder = (DriverSeeder(self.agent, driver, self.device_topics, lambda: self._assembler, label=str(self.local_topic))
                        if driver and self._assembler is not None else None)
 
-        def deliver(peer, sender, bus, headers, payload, emit=None):
-            if emit is not None:
-                headers = {**(headers or {}), self.ASSEMBLY_HEADER: emit.as_header(), self.ORIGIN_HEADER: self.origin}
-                if emit.missing:
-                    self._request_seed()
+        def deliver(peer, sender, bus, headers, payload):
             callback(peer, sender, bus, self.local_topic, headers, self.encode(self.transform.execute(payload)))
+
+        def deliver_emit(emit, peer='pubsub', sender=None, bus=None, headers=None):
+            headers = {**(headers or {}), self.ASSEMBLY_HEADER: emit.as_header(), self.ORIGIN_HEADER: self.origin}
+            deliver(peer, sender, bus, headers, emit.values)
+
+        self._delivery = (AssembledDelivery(self._assembler, deliver_emit, seeder=self.seeder,
+                                            label=str(self.local_topic))
+                          if self._assembler is not None else None)
 
         def handle_incoming(peer, sender, bus, topic, headers, message):
             _log.debug(f'@@@@@ CANONICAL MESSAGE ({topic}): {message}')
-            if self._assembler is None:
+            if self._delivery is None:
                 deliver(peer, sender, bus, headers, message)
                 return
-            emit = self._assembler.offer(message)
-            if emit is not None:
-                deliver(peer, sender, bus, headers, emit.values, emit)
-            else:
-                self._request_seed()            # e.g. a 'complete' waiting for a field that will not arrive again
-            self._arm_ticker(lambda e: deliver(peer, sender, bus, headers, e.values, e))
+            self._delivery.offer(message, peer=peer, sender=sender, bus=bus, headers=headers)
 
         results = []
         for topic in self.publication_topics():
             results.append(self.agent.vip.pubsub.subscribe(peer='pubsub', prefix=topic, callback=handle_incoming).get())
             self._subscriptions.append((topic, handle_incoming))
-        if self._assembler is not None and self._policy.kind == 'interval':
-            self._arm_ticker(lambda e: deliver('pubsub', None, None, {}, e.values, e))
-        self._request_seed()
+        if self._delivery is not None:
+            self._delivery.start()              # an interval policy emits from the start
+            self._delivery.seed()
         return results[0] if results else None
 
     def unsubscribe(self) -> None:
@@ -459,20 +460,11 @@ class ResourceData:
             except Exception as e:                     # the bus may already be gone
                 _log.debug(f'unsubscribe {topic}: {e}')
         self._subscriptions.clear()
-        if self._ticker is not None:
-            self._ticker.cancel()
-            self._ticker = None
+        if self._delivery is not None:
+            self._delivery.stop()
+            self._delivery = None
         self._callback = None
         self._assembler = None                 # a seed still under way finds nothing to seed
-
-    def _arm_ticker(self, on_due: Callable) -> None:
-        """Run ``due`` when the assembler says the clock matters (a ``max_wait`` or an ``interval``)."""
-        from .assembler import Ticker
-        assembler = self._assembler
-        if assembler is None or assembler.next_due() is None or self._ticker is not None:
-            return
-        self._ticker = Ticker(assembler, on_due)
-        self._ticker.start()
 
     # ---- seeding from the driver ------------------------------------------------------------------------------------
     def device_topics(self) -> list[str]:
@@ -484,11 +476,6 @@ class ResourceData:
             if device and device not in devices:
                 devices.append(device)
         return devices
-
-    def _request_seed(self) -> None:
-        """Ask the driver for the required fields still missing (see :class:`DriverSeeder` for when it does)."""
-        if self.seeder is not None and self._assembler is not None:
-            self.seeder.request(self._assembler.missing())
 
     def seed(self) -> frozenset[str]:
         """Ask the driver now for the required fields still missing; returns those still missing afterwards."""

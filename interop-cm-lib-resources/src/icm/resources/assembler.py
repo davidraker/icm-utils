@@ -172,9 +172,16 @@ class Assembler:
 
 class Ticker:
     """Calls ``assembler.due()`` when its ``next_due`` comes, on a gevent greenlet when gevent is present (the agents
-    run on it) and on a daemon thread otherwise; emits go to ``on_due``."""
+    run on it) and on a daemon thread otherwise; emits go to ``on_due``.
+
+    Deprecated: use :class:`~icm.resources.delivery.AssembledDelivery`, which arms one timer per deadline and sets it
+    again after every arrival and emit. A Ticker stops for good once ``next_due`` is None (after a ``complete`` emit),
+    so its owner has to start a new one for the next window."""
 
     def __init__(self, assembler, on_due: Callable):
+        import warnings
+        warnings.warn('Ticker is deprecated; use icm.resources.delivery.AssembledDelivery.', DeprecationWarning,
+                      stacklevel=2)
         self.assembler, self.on_due, self._stopped = assembler, on_due, False
         try:
             import gevent

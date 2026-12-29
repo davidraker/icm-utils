@@ -4,7 +4,7 @@ build-backend = "poetry.core.masonry.api"
 
 [project]
 name = "interop-cm-lib-resources"
-version = "1.0.0"
+version = "1.1.0"
 description = "Resource models, resource clients and wire codecs for interoperability agents."
 authors = [{name = "David Raker", email = "david.raker@pnnl.gov"}]
 license = "Apache-2.0"
